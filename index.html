@@ -86,8 +86,8 @@ button{cursor:pointer;border:0;background:none}
 #pttHint{background:var(--panel);border-left:2px solid var(--y);padding:2px 10px;font-size:11px;color:var(--mute);white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
 #spk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 162px);z-index:600;background:var(--m);color:#fff;font-weight:700;padding:7px 16px;display:flex;align-items:center;gap:8px;box-shadow:0 0 18px rgba(255,42,109,.6);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
 #spk button{background:#000;color:var(--y);padding:2px 10px;font-size:13px}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 110px);transform:translateX(-50%);z-index:700;background:#0b0b14;color:var(--c);border:1px solid var(--c);font-size:14px;font-weight:600;padding:8px 14px;max-width:90vw;text-align:center;box-shadow:0 0 14px rgba(0,240,255,.35)}
-#pinHint{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 110px);z-index:600;background:var(--g);color:#000;font-weight:700;padding:6px 14px;font-size:14px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 168px);transform:translateX(-50%);z-index:700;background:#0b0b14;color:var(--c);border:1px solid var(--c);font-size:14px;font-weight:600;padding:8px 14px;max-width:90vw;text-align:center;box-shadow:0 0 14px rgba(0,240,255,.35)}
+#pinHint{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 168px);z-index:600;background:var(--g);color:#000;font-weight:700;padding:6px 14px;font-size:14px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
 
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:900;background:rgba(3,3,8,.72);display:flex;align-items:flex-end;justify-content:center;padding:12px}
@@ -112,6 +112,24 @@ label::before{content:"> ";color:var(--y)}
 .ghost{width:100%;height:46px;background:transparent;border:1px solid var(--m);color:var(--m);font-weight:600;margin-top:8px}
 .fine{font-size:12px;color:#5d667a;margin:14px 0 0}
 #preview{background:rgba(255,42,109,.12)!important;color:var(--m)!important;border-left:3px solid var(--m);border-radius:0!important}
+/* search */
+.sbar{display:flex;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.sbar input{flex:1;height:44px;background:transparent;border:0;padding:0 12px;font-size:16px;color:var(--txt);outline:none}
+.sbar input::placeholder{color:var(--mute)}
+.sbar button{width:48px;color:var(--y);display:grid;place-items:center}
+.sbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2}
+.sbar:focus-within{border-color:var(--y)}
+#sRes{margin-top:4px;background:#0b0b14;border:1px solid var(--c);max-height:46vh;overflow:auto;box-shadow:0 0 16px rgba(0,240,255,.2)}
+#sRes button{display:block;width:100%;text-align:start;padding:10px 12px;border-bottom:1px solid var(--line)}
+#sRes button:active{background:rgba(0,240,255,.12)}
+#sRes b{display:block;color:var(--y);font-size:15px;font-weight:600}
+#sRes span{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sRes em{float:inline-end;font-style:normal;color:var(--c);font-size:12px;margin-inline-start:8px}
+#sRes .msg{padding:12px;color:var(--mute);font-size:14px}
+#sRes .src{padding:6px 12px;color:#5d667a;font-size:10px}
+.sp{transform:translate(-50%,-50%);width:34px;height:34px;border:2px solid var(--c);border-radius:50%;box-shadow:0 0 12px var(--c),inset 0 0 8px var(--c);position:relative}
+.sp::before,.sp::after{content:"";position:absolute;background:var(--c);left:50%;top:50%;transform:translate(-50%,-50%)}
+.sp::before{width:2px;height:46px}.sp::after{width:46px;height:2px}
 </style>
 </head>
 <body>
@@ -125,6 +143,11 @@ label::before{content:"> ";color:var(--y)}
     <button class="ib" id="shareBtn">ชวนเพื่อน</button>
     <button class="ib" id="leaveBtn" aria-label="ออกจากห้อง">ออก</button>
   </div>
+  <form id="sForm" class="sbar" role="search">
+    <input id="sq" type="search" placeholder="ค้นหาสถานที่ เช่น ปตท, เซ็นทรัล, เขาใหญ่" enterkeyhint="search" autocomplete="off" aria-label="ค้นหาสถานที่">
+    <button type="submit" aria-label="ค้นหา"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+  </form>
+  <div id="sRes" class="hide"></div>
   <div id="people"></div>
 </div>
 
@@ -416,7 +439,7 @@ function setPinMode(on){ pinMode = on; $('pinBtn').classList.toggle('on', on); $
 $('pinBtn').onclick = () => setPinMode(!pinMode);
 map.on('click', e => { if (pinMode) askPin(e.latlng); });
 map.on('contextmenu', e => askPin(e.latlng)); // long-press
-function askPin(ll){ pendingLL = ll; setPinMode(false); $('pl').value = ''; $('pinDlg').classList.remove('hide'); setTimeout(() => $('pl').focus(), 50); }
+function askPin(ll, label){ pendingLL = ll; setPinMode(false); $('pl').value = label || ''; $('pinDlg').classList.remove('hide'); setTimeout(() => $('pl').focus(), 50); }
 $('pinCancel').onclick = () => $('pinDlg').classList.add('hide');
 $('pinForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -451,6 +474,78 @@ function upsertPin(id, d){
   const m = L.marker([d.lat, d.lng], { icon }).addTo(map);
   m.bindPopup(() => pinPopup(d));
   pins[id] = { data: d, marker: m };
+}
+
+
+/* ---------- place search (OpenStreetMap Nominatim, search on submit) ---------- */
+let sMarker = null, lastSearch = 0;
+const NOM = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&accept-language=th&limit=8';
+function placeName(r){ return String(r.name || (r.display_name || '').split(',')[0] || 'สถานที่').slice(0, 60); }
+function placeAddr(r){ return String(r.display_name || '').split(',').slice(1, 4).join(',').trim(); }
+async function nomFetch(qv, extra){
+  const wait = 1100 - (Date.now() - lastSearch);
+  if (wait > 0) await new Promise(r => setTimeout(r, wait));
+  lastSearch = Date.now();
+  const r = await fetch(NOM + '&q=' + encodeURIComponent(qv) + extra);
+  if (!r.ok) throw new Error('search ' + r.status);
+  return r.json();
+}
+function showRes(html){ const el = $('sRes'); el.innerHTML = html; el.classList.remove('hide'); }
+function hideRes(){ $('sRes').classList.add('hide'); }
+let found = [];
+async function doSearch(qv){
+  showRes('<div class="msg">กำลังค้นหา…</div>');
+  const ref = myPos || map.getCenter();
+  const b = map.getBounds().pad(2);
+  const vb = '&viewbox=' + [b.getWest(), b.getNorth(), b.getEast(), b.getSouth()].map(n => n.toFixed(4)).join(',');
+  try {
+    let near = await nomFetch(qv, vb + '&bounded=1');
+    near.forEach(r => r._d = dist(ref, { lat: +r.lat, lng: +r.lon }));
+    near.sort((a, b2) => a._d - b2._d);
+    let all = near;
+    if (near.length < 3) {
+      const wide = await nomFetch(qv, vb);
+      const seen = new Set(near.map(r => r.place_id));
+      wide.forEach(r => { if (!seen.has(r.place_id)) { r._d = dist(ref, { lat: +r.lat, lng: +r.lon }); all.push(r); } });
+    }
+    found = all.filter(r => okNum(+r.lat) && okNum(+r.lon)).slice(0, 10);
+    if (!found.length) return showRes('<div class="msg">ไม่พบสถานที่ ลองพิมพ์ชื่ออื่น หรือซูมไปแถวนั้นก่อน</div>');
+    showRes(found.map((r, i) => `<button type="button" data-i="${i}"><em>${fmtDist(r._d)}</em><b>${esc(placeName(r))}</b><span>${esc(placeAddr(r))}</span></button>`).join('') + '<div class="src">ค้นหาโดย OpenStreetMap Nominatim</div>');
+  } catch {
+    showRes('<div class="msg">ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง</div>');
+  }
+}
+$('sForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const qv = $('sq').value.trim();
+  if (qv.length < 2) return toast('พิมพ์อย่างน้อย 2 ตัวอักษร');
+  $('sq').blur();
+  doSearch(qv);
+});
+$('sq').addEventListener('input', () => { if (!$('sq').value) hideRes(); });
+$('sq').addEventListener('focus', () => { if (found.length && $('sq').value) $('sRes').classList.remove('hide'); });
+$('sRes').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-i]'); if (!btn) return;
+  const r = found[+btn.dataset.i]; if (!r) return;
+  hideRes();
+  selectPlace({ lat: +r.lat, lng: +r.lon, name: placeName(r), addr: placeAddr(r) });
+});
+map.on('click', () => hideRes());
+function selectPlace(pl){
+  if (sMarker) map.removeLayer(sMarker);
+  sMarker = L.marker([pl.lat, pl.lng], { icon: L.divIcon({ className: '', iconSize: null, html: '<div class="sp"></div>' }), zIndexOffset: 800 }).addTo(map);
+  const w = document.createElement('div'); w.className = 'pop';
+  const h = document.createElement('h4'); h.textContent = pl.name;
+  const p = document.createElement('p'); p.textContent = (pl.addr ? pl.addr + ' · ' : '') + (myPos ? 'ห่าง ' + fmtDist(dist(myPos, pl)) : '');
+  const r = document.createElement('div'); r.className = 'row';
+  const pin = document.createElement('button'); pin.type = 'button'; pin.textContent = 'ปักหมุด'; pin.style.cssText = 'border-color:var(--y);color:var(--y)';
+  pin.onclick = () => { map.closePopup(); askPin(L.latLng(pl.lat, pl.lng), pl.name.slice(0, 40)); };
+  const a = document.createElement('a'); a.textContent = 'นำทาง'; a.target = '_blank'; a.rel = 'noopener'; a.href = navUrl(pl);
+  if (NATIVE) a.onclick = e => { e.preventDefault(); native({ type: 'open', url: a.href }); };
+  r.append(pin, a); w.append(h, p, r);
+  sMarker.bindPopup(w);
+  map.setView([pl.lat, pl.lng], Math.max(map.getZoom(), 16));
+  setTimeout(() => sMarker.openPopup(), 250);
 }
 
 /* ---------- push to talk ---------- */
