@@ -164,8 +164,12 @@ const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#64748b';
 const ini = n => esc(String(n || '?').replace(/^[เแโใไ]/, '').slice(0, 1));
 const okNum = n => typeof n === 'number' && isFinite(n);
 const COLORS = ['#ff5a1f','#1a73e8','#19a463','#d6336c','#7c3aed','#f59f00','#0ea5a5','#334155'];
-
-
+const q = new URLSearchParams(location.search);
+const NATIVE = q.get('native') === '1' && !!window.ReactNativeWebView;
+const NUID = q.get('nuid') || '';
+const native = msg => { try { window.ReactNativeWebView?.postMessage(JSON.stringify(msg)); } catch {} };
+let nativeActive = true;
+window.twNativeActive = v => { nativeActive = !!v; };
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem('tw_'+k)); } catch { return null; } },
   set(k,v){ try { localStorage.setItem('tw_'+k, JSON.stringify(v)); } catch {} }
@@ -227,7 +231,8 @@ function enterRoom(code){
   $('top').classList.remove('hide');
   $('bottom').classList.remove('hide');
   connect();
-  startGeo();
+  if (NATIVE) { native({ type: 'join', room: code, name: me.name, color: me.color }); $('wakeBtn').classList.add('hide'); }
+  else startGeo();
 }
 
 /* ---------- firebase ---------- */
@@ -254,13 +259,14 @@ async function connect(){
     await auth.authStateReady();
     const user = auth.currentUser || (await Au.signInAnonymously(auth)).user;
     if (me.id !== user.uid) { me.id = user.uid; store.set('me', me); }
+    if (NATIVE) native({ type: 'uid', uid: user.uid });
     const db = D.getDatabase(app);
     fb = { D, db };
     const R = path => D.ref(db, path);
     D.onValue(R('.info/connected'), s => { if (s.val()) { setNet(true, 'ออนไลน์'); publishMe(true); } else setNet(false, 'กำลังต่อใหม่…'); });
     const mem = R(T('loc'));
-    D.onChildAdded(mem, s => { if (s.key !== me.id) upsertPeer(s.key, { ...s.val(), id: s.key }); });
-    D.onChildChanged(mem, s => { if (s.key !== me.id) upsertPeer(s.key, { ...s.val(), id: s.key }); });
+    D.onChildAdded(mem, s => { if (s.key !== me.id && s.key !== NUID) upsertPeer(s.key, { ...s.val(), id: s.key }); });
+    D.onChildChanged(mem, s => { if (s.key !== me.id && s.key !== NUID) upsertPeer(s.key, { ...s.val(), id: s.key }); });
     D.onChildRemoved(mem, s => upsertPeer(s.key, null));
     const pr = R(T('pin'));
     D.onChildAdded(pr, s => upsertPin(s.key, s.val()));
@@ -315,6 +321,7 @@ function upsertPeer(id, d){
       const p2 = document.createElement('p'); p2.textContent = (myPos ? 'ห่าง ' + fmtDist(dist(myPos, pd)) : 'ยังไม่ได้ตำแหน่งของฉัน') + (isStale(pd) ? ' · ขาดการติดต่อ' : '');
       const r = document.createElement('div'); r.className = 'row';
       const a = document.createElement('a'); a.textContent = 'นำทางไปหา'; a.target = '_blank'; a.rel = 'noopener'; a.href = navUrl(pd);
+      if (NATIVE) a.onclick = e => { e.preventDefault(); native({ type: 'open', url: a.href }); };
       r.append(a); w.append(h, p2, r); return w;
     });
   } else {
@@ -364,8 +371,9 @@ function onPos(p){
   if (firstFix) { firstFix = false; map.setView([myPos.lat, myPos.lng], 15); renderPeople(); }
   publishMe(false);
 }
+window.twNativePos = (lat, lng, acc) => onPos({ coords: { latitude: lat, longitude: lng, accuracy: acc } });
 function publishMe(force){
-  if (!myPos || !room) return;
+  if (NATIVE || !myPos || !room) return;
   const now = Date.now();
   const moved = lastPubPos ? dist(lastPubPos, myPos) : Infinity;
   if (!force && now - lastPub < 4000 && moved < 15) return;
@@ -407,6 +415,7 @@ function pinPopup(d){
   const r = document.createElement('div'); r.className = 'row';
   const a = document.createElement('a'); a.textContent = 'นำทาง'; a.target = '_blank'; a.rel = 'noopener';
   a.href = navUrl(d);
+  if (NATIVE) a.onclick = e => { e.preventDefault(); native({ type: 'open', url: a.href }); };
   const del = document.createElement('button'); del.type = 'button'; del.textContent = 'ลบหมุด';
   del.onclick = () => { if (pub(T('pin', d.id), null)) { upsertPin(d.id, null); toast('ลบหมุดแล้ว'); } };
   r.append(a, del); w.append(h, p, r);
@@ -491,6 +500,7 @@ function gotVoice(d){
   if (typeof d.data !== 'string' || d.data.length > 600000) return;
   if (!/^audio\/[\w.+-]+(;\s*codecs=[\w.]+)?$/.test(d.mime || '')) return;
   if (Date.now() - (d.t || 0) > 120000) return; // ignore stale
+  if (NATIVE && (document.hidden || !nativeActive)) return; // the app plays it
   queue.push(d);
   if (!playing && !pressed) playNext();
 }
@@ -517,7 +527,8 @@ $('spkPlay').onclick = () => { $('spkPlay').classList.add('hide'); unlocked = tr
 
 /* ---------- share / leave / wake ---------- */
 $('shareBtn').onclick = async () => {
-  const url = location.origin + location.pathname + location.search + '#' + room;
+  const url = location.origin + location.pathname + '#' + room;
+  if (NATIVE) { native({ type: 'share', url, text: 'เข้าห้องทริปวอ รหัส ' + room }); return; }
   try {
     if (navigator.share) { await navigator.share({ title: 'ทริปวอ ห้อง ' + room, text: 'เข้าห้องทริปวอ รหัส ' + room, url }); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
@@ -525,6 +536,7 @@ $('shareBtn').onclick = async () => {
 };
 $('leaveBtn').onclick = () => {
   pub(T('loc', me.id), null);
+  if (NATIVE) native({ type: 'leave' });
   joined = false;
   setTimeout(() => { location.hash = ''; location.reload(); }, 400);
 };

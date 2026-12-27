@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "TripWalkie",
+    "slug": "tripwalkie",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ff5a1f"
+    },
+    "ios": {
+      "bundleIdentifier": "com.echoman1994.tripwalkie",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDisplayName": "ทริปวอ",
+        "NSLocationWhenInUseUsageDescription": "ทริปวอใช้ตำแหน่งเพื่อแสดงคุณบนแผนที่ให้เพื่อนในห้องเห็น",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.echoman1994.tripwalkie",
+      "adaptiveIcon": {
+        "backgroundColor": "#FF5A1F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "ทริปวอใช้ตำแหน่งแม้ล็อกจอ เพื่อให้เพื่อนในห้องเห็นคุณตลอดทริป",
+          "locationWhenInUsePermission": "ทริปวอใช้ตำแหน่งเพื่อแสดงคุณบนแผนที่ให้เพื่อนในห้องเห็น",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "ทริปวอใช้ไมค์เมื่อคุณกดค้างปุ่มพูด เพื่อส่งเสียงให้เพื่อนในห้อง",
+          "enableBackgroundPlayback": true
+        }
+      ]
+    ]
+  }
+}
