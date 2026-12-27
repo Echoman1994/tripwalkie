@@ -141,7 +141,7 @@ label{display:block;font-size:13px;font-weight:600;color:#53636f;margin:12px 0 6
     </div>
     <p id="preview" class="hide" style="background:#fff3e0;color:#8a3b00;border-radius:12px;padding:10px 12px;font-size:14px;margin:14px 0 0">นี่คือหน้าตัวอย่างในแอป Claude ซึ่งปิด GPS, ไมค์, แผนที่ และการเชื่อมต่อไว้ ใช้งานจริงต้องเปิดจากเว็บที่อัปโหลดไฟล์นี้ไว้ (เช่น Netlify หรือ GitHub Pages)</p>
     <button class="go" type="submit">เข้าห้อง</button>
-    <p class="fine">ต้นแบบ: ข้อมูลส่งผ่านเซิร์ฟเวอร์ทดสอบสาธารณะ ใครรู้รหัสห้องก็เข้าได้ ใช้รหัสที่เดายาก ตำแหน่งจะส่งเฉพาะตอนเปิดหน้านี้อยู่</p>
+    <p class="fine">ใครรู้รหัสห้องก็เข้าได้ ใช้รหัสที่เดายาก บนเว็บตำแหน่งจะส่งเฉพาะตอนเปิดหน้านี้อยู่</p>
   </form>
 </div>
 
@@ -156,7 +156,6 @@ label{display:block;font-size:13px;font-weight:600;color:#53636f;margin:12px 0 6
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -165,13 +164,7 @@ const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#64748b';
 const ini = n => esc(String(n || '?').replace(/^[เแโใไ]/, '').slice(0, 1));
 const okNum = n => typeof n === 'number' && isFinite(n);
 const COLORS = ['#ff5a1f','#1a73e8','#19a463','#d6336c','#7c3aed','#f59f00','#0ea5a5','#334155'];
-const PREFIX = 'tripwalkie1/';
-const q = new URLSearchParams(location.search);
-const BROKERS = q.get('broker') ? [q.get('broker')] : [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://test.mosquitto.org:8081'
-];
+
 
 const store = {
   get(k){ try { return JSON.parse(localStorage.getItem('tw_'+k)); } catch { return null; } },
@@ -180,7 +173,7 @@ const store = {
 const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
 
 const me = store.get('me') || { id: rid(10), name: '', color: COLORS[Math.floor(Math.random()*COLORS.length)] };
-let room = null, client = null, joined = false;
+let room = null, joined = false;
 const peers = {};   // id -> {data, marker, chip}
 const pins = {};    // id -> {data, marker}
 let myPos = null, myMarker = null, watchId = null, lastPub = 0, lastPubPos = null, firstFix = true;
@@ -233,50 +226,70 @@ function enterRoom(code){
   $('join').classList.add('hide');
   $('top').classList.remove('hide');
   $('bottom').classList.remove('hide');
-  connect(0);
+  connect();
   startGeo();
 }
 
-/* ---------- mqtt ---------- */
-const T = (...p) => PREFIX + room + '/' + p.join('/');
-function connect(i){
+/* ---------- firebase ---------- */
+const FB_CFG = {
+  apiKey: "AIzaSyC_VqTdUM39kVJBwyVQwSMaf22svGlZhHU",
+  authDomain: "tripwalkie.firebaseapp.com",
+  databaseURL: "https://tripwalkie-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "tripwalkie",
+  storageBucket: "tripwalkie.firebasestorage.app",
+  messagingSenderId: "224590511849",
+  appId: "1:224590511849:web:38979d1d032b228d20fa78"
+};
+const FB_V = 'https://www.gstatic.com/firebasejs/10.12.2/';
+let fb = null; // { D, db }
+const KIND = { loc: 'members', pin: 'pins', voice: 'voice' };
+const T = (kind, id) => 'rooms/' + room + '/' + KIND[kind] + (id ? '/' + id : '');
+async function connect(){
   if (!joined) return;
-  if (i >= BROKERS.length) { setNet(false, 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่…'); setTimeout(() => connect(0), 5000); return; }
   setNet(false, 'กำลังเชื่อมต่อ…');
-  let ever = false;
-  const c = mqtt.connect(BROKERS[i], {
-    clientId: 'tw_' + me.id + '_' + rid(4),
-    clean: true, keepalive: 30, connectTimeout: 7000, reconnectPeriod: 3000, protocolVersion: 4
-  });
-  client = c;
-  const giveUp = setTimeout(() => { if (!ever) { c.end(true); connect(i + 1); } }, 8000);
-  c.on('connect', () => {
-    ever = true; clearTimeout(giveUp);
-    setNet(true, 'ออนไลน์');
-    c.subscribe(T('#'), { qos: 0 });
-    publishMe(true);
-  });
-  c.on('reconnect', () => { if (ever) setNet(false, 'กำลังต่อใหม่…'); });
-  c.on('offline', () => setNet(false, 'ออฟไลน์'));
-  c.on('error', () => { if (!ever) { clearTimeout(giveUp); c.end(true); connect(i + 1); } });
-  c.on('message', onMessage);
+  try {
+    const [A, Au, D] = await Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-auth.js'), import(FB_V + 'firebase-database.js')]);
+    const app = A.initializeApp(FB_CFG);
+    const auth = Au.getAuth(app);
+    await auth.authStateReady();
+    const user = auth.currentUser || (await Au.signInAnonymously(auth)).user;
+    if (me.id !== user.uid) { me.id = user.uid; store.set('me', me); }
+    const db = D.getDatabase(app);
+    fb = { D, db };
+    const R = path => D.ref(db, path);
+    D.onValue(R('.info/connected'), s => { if (s.val()) { setNet(true, 'ออนไลน์'); publishMe(true); } else setNet(false, 'กำลังต่อใหม่…'); });
+    const mem = R(T('loc'));
+    D.onChildAdded(mem, s => { if (s.key !== me.id) upsertPeer(s.key, { ...s.val(), id: s.key }); });
+    D.onChildChanged(mem, s => { if (s.key !== me.id) upsertPeer(s.key, { ...s.val(), id: s.key }); });
+    D.onChildRemoved(mem, s => upsertPeer(s.key, null));
+    const pr = R(T('pin'));
+    D.onChildAdded(pr, s => upsertPin(s.key, s.val()));
+    D.onChildChanged(pr, s => upsertPin(s.key, s.val()));
+    D.onChildRemoved(pr, s => upsertPin(s.key, null));
+    const since = Date.now() - 5000;
+    D.onChildAdded(D.query(R(T('voice')), D.limitToLast(5)), s => {
+      const v = s.val();
+      if (!v || (v.t || 0) < since) return;
+      if (v.from !== me.id) gotVoice(v);
+    });
+    // tidy up old clips left behind
+    D.get(D.query(R(T('voice')), D.limitToFirst(50))).then(snap => {
+      snap.forEach(c => { if (Date.now() - (c.val()?.t || 0) > 300000) D.remove(c.ref); });
+    }).catch(() => {});
+  } catch (err) {
+    console.error(err);
+    setNet(false, 'ต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่…');
+    setTimeout(connect, 5000);
+  }
 }
 
-function onMessage(topic, buf){
-  const base = T('');
-  if (!topic.startsWith(base)) return;
-  const [kind, id] = topic.slice(base.length).split('/');
-  const raw = buf && buf.length ? new TextDecoder().decode(buf) : '';
-  let d = null;
-  if (raw) { try { d = JSON.parse(raw); } catch { return; } }
-  if (kind === 'loc' && id) { if (id !== me.id) upsertPeer(id, d); }
-  else if (kind === 'pin' && id) upsertPin(id, d);
-  else if (kind === 'voice' && d && d.from !== me.id) gotVoice(d);
-}
-
-function pub(topic, obj, retain = false){
-  if (!client || !client.connected) return false;
-  client.publish(topic, obj == null ? '' : JSON.stringify(obj), { qos: 0, retain });
+function pub(path, obj){
+  if (!fb) return false;
+  const { D, db } = fb, r = D.ref(db, path);
+  let op;
+  if (path.endsWith('/voice')) op = D.push(r, obj).then(ref => setTimeout(() => D.remove(ref).catch(() => {}), 90000));
+  else op = obj == null ? D.remove(r) : D.set(r, obj);
+  op.catch(e => { console.error(e); toast('บันทึกไม่สำเร็จ'); });
   return true;
 }
 
@@ -356,7 +369,7 @@ function publishMe(force){
   const now = Date.now();
   const moved = lastPubPos ? dist(lastPubPos, myPos) : Infinity;
   if (!force && now - lastPub < 4000 && moved < 15) return;
-  if (pub(T('loc', me.id), { id: me.id, name: me.name, color: me.color, lat: +myPos.lat.toFixed(6), lng: +myPos.lng.toFixed(6), acc: myPos.acc, t: now }, true)) {
+  if (pub(T('loc', me.id), { id: me.id, name: me.name, color: me.color, lat: +myPos.lat.toFixed(6), lng: +myPos.lng.toFixed(6), acc: myPos.acc, t: now })) {
     lastPub = now; lastPubPos = { ...myPos };
   }
 }
@@ -382,7 +395,7 @@ $('pinForm').addEventListener('submit', e => {
   if (!label || !pendingLL) return;
   const id = rid(8);
   const d = { id, lat: +pendingLL.lat.toFixed(6), lng: +pendingLL.lng.toFixed(6), label, by: me.name, color: me.color, t: Date.now() };
-  if (!pub(T('pin', id), d, true)) { toast('ยังไม่ได้เชื่อมต่อ ลองอีกครั้ง'); return; }
+  if (!pub(T('pin', id), d)) { toast('ยังไม่ได้เชื่อมต่อ ลองอีกครั้ง'); return; }
   upsertPin(id, d);
   $('pinDlg').classList.add('hide');
   toast('ปักหมุดแล้ว ทุกคนเห็น');
@@ -395,7 +408,7 @@ function pinPopup(d){
   const a = document.createElement('a'); a.textContent = 'นำทาง'; a.target = '_blank'; a.rel = 'noopener';
   a.href = navUrl(d);
   const del = document.createElement('button'); del.type = 'button'; del.textContent = 'ลบหมุด';
-  del.onclick = () => { if (pub(T('pin', d.id), null, true)) { upsertPin(d.id, null); toast('ลบหมุดแล้ว'); } };
+  del.onclick = () => { if (pub(T('pin', d.id), null)) { upsertPin(d.id, null); toast('ลบหมุดแล้ว'); } };
   r.append(a, del); w.append(h, p, r);
   return w;
 }
@@ -433,7 +446,7 @@ function pickMime(){
 }
 async function startTalk(){
   pressed = true;
-  if (!client || !client.connected) { toast('ยังไม่ได้เชื่อมต่อ'); pressed = false; return; }
+  if (!fb) { toast('ยังไม่ได้เชื่อมต่อ'); pressed = false; return; }
   const mime = pickMime();
   if (mime === null) { toast('เบราว์เซอร์นี้อัดเสียงไม่ได้'); pressed = false; return; }
   try {
@@ -511,9 +524,9 @@ $('shareBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(url); toast('คัดลอกลิงก์ห้องแล้ว'); } catch { toast('ลิงก์: ' + url, 6000); }
 };
 $('leaveBtn').onclick = () => {
-  pub(T('loc', me.id), null, true);
+  pub(T('loc', me.id), null);
   joined = false;
-  setTimeout(() => { client?.end(true); location.hash = ''; location.reload(); }, 300);
+  setTimeout(() => { location.hash = ''; location.reload(); }, 400);
 };
 let wake = null;
 async function reqWake(){
@@ -532,7 +545,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-window.__tw = { me, peers, pins, upsertPin, get client(){ return client; } }; // for testing
+window.__tw = { me, peers, pins, upsertPin, get fb(){ return fb; } }; // for testing
 }
 </script>
 </body>
