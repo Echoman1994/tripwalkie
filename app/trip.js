@@ -107,8 +107,8 @@ export async function startTracking(room) {
     pausesUpdatesAutomatically: false,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: 'ทริปวอกำลังแชร์ตำแหน่ง',
-      notificationBody: `ห้อง ${room} · แตะเพื่อเปิดแอป`,
+      notificationTitle: 'ทริปวอกำลังบอกแก๊งว่าเราอยู่ไหน',
+      notificationBody: `ห้อง ${room} · แตะเพื่อกลับเข้าแอป`,
       notificationColor: '#FF5A1F',
     },
   });

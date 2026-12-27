@@ -15,7 +15,7 @@ export default function App() {
   const [err, setErr] = useState(null);
 
   useEffect(() => {
-    getAuth().then(a => setUid(a.uid)).catch(() => setErr('ต่อเซิร์ฟเวอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'));
+    getAuth().then(a => setUid(a.uid)).catch(() => setErr('อุ๊ย ต่อเน็ตไม่ติด เช็กเน็ตแล้วลองใหม่น้า'));
   }, []);
 
   // forward native GPS fixes to the page so "me" moves on the map
@@ -43,8 +43,8 @@ export default function App() {
       requestRecordingPermissionsAsync().catch(() => {});
       const mode = await startTracking(m.room).catch(() => 'error');
       startVoice(m.room);
-      if (mode === 'denied') Alert.alert('ไม่ได้รับสิทธิ์ตำแหน่ง', 'เปิดสิทธิ์ตำแหน่งในตั้งค่าเพื่อให้เพื่อนเห็นคุณ', [{ text: 'ปิด' }, { text: 'เปิดตั้งค่า', onPress: () => Linking.openSettings() }]);
-      else if (mode === 'foreground') Alert.alert('แชร์ตำแหน่งเฉพาะตอนเปิดแอป', Platform.OS === 'ios' ? 'ถ้าอยากให้เพื่อนเห็นแม้ล็อกจอ ให้ตั้งตำแหน่งเป็น "ตลอดเวลา" ในตั้งค่า' : 'ถ้าอยากให้เพื่อนเห็นแม้ล็อกจอ ให้เลือก "อนุญาตตลอดเวลา" ในตั้งค่าตำแหน่งของแอป', [{ text: 'ไว้ทีหลัง' }, { text: 'เปิดตั้งค่า', onPress: () => Linking.openSettings() }]);
+      if (mode === 'denied') Alert.alert('ยังไม่ได้ให้สิทธิ์ตำแหน่งเลย', 'เปิดสิทธิ์ตำแหน่งในตั้งค่าหน่อยน้า แก๊งจะได้เห็นเรา', [{ text: 'ไว้ก่อน' }, { text: 'ไปตั้งค่า', onPress: () => Linking.openSettings() }]);
+      else if (mode === 'foreground') Alert.alert('ตอนนี้แก๊งจะเห็นเราแค่ตอนเปิดแอปนะ', Platform.OS === 'ios' ? 'อยากให้แก๊งเห็นแม้ล็อกจอ ไปตั้งตำแหน่งเป็น "ตลอดเวลา" ในตั้งค่าน้า' : 'อยากให้แก๊งเห็นแม้ล็อกจอ ไปเลือก "อนุญาตตลอดเวลา" ในตั้งค่าตำแหน่งของแอปน้า', [{ text: 'ไว้ทีหลัง' }, { text: 'ไปตั้งค่า', onPress: () => Linking.openSettings() }]);
     } else if (m.type === 'leave') {
       const s = await getSession();
       await stopTracking(); stopVoice();
@@ -53,7 +53,7 @@ export default function App() {
     } else if (m.type === 'uid' && typeof m.uid === 'string') {
       setWebUid(m.uid);
     } else if (m.type === 'share' && typeof m.url === 'string' && m.url.startsWith('https://')) {
-      Share.share({ message: `${m.text || 'เข้าห้องทริปวอ'}\n${m.url}` }).catch(() => {});
+      Share.share({ message: `${m.text || 'มาเข้าแก๊งทริปวอกัน!'}\n${m.url}` }).catch(() => {});
     } else if (m.type === 'open' && typeof m.url === 'string' && m.url.startsWith('https://')) {
       Linking.openURL(m.url).catch(() => {});
     }
@@ -61,7 +61,7 @@ export default function App() {
 
   if (err) return (
     <View style={s.center}><Text style={s.msg}>{err}</Text>
-      <Pressable style={s.btn} onPress={() => { setErr(null); getAuth().then(a => setUid(a.uid)).catch(() => setErr('ยังต่อไม่ได้ ลองอีกครั้ง')); }}><Text style={s.btnT}>ลองใหม่</Text></Pressable>
+      <Pressable style={s.btn} onPress={() => { setErr(null); getAuth().then(a => setUid(a.uid)).catch(() => setErr('ยังไม่ติดเลย ลองอีกทีน้า')); }}><Text style={s.btnT}>ลองอีกที</Text></Pressable>
     </View>
   );
   if (!uid) return <View style={s.center}><ActivityIndicator color="#fff" size="large" /></View>;

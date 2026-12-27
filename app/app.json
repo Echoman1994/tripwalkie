@@ -16,7 +16,7 @@
       "supportsTablet": false,
       "infoPlist": {
         "CFBundleDisplayName": "ทริปวอ",
-        "NSLocationWhenInUseUsageDescription": "ทริปวอใช้ตำแหน่งเพื่อแสดงคุณบนแผนที่ให้เพื่อนในห้องเห็น",
+        "NSLocationWhenInUseUsageDescription": "ทริปวอขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -42,8 +42,8 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "ทริปวอใช้ตำแหน่งแม้ล็อกจอ เพื่อให้เพื่อนในห้องเห็นคุณตลอดทริป",
-          "locationWhenInUsePermission": "ทริปวอใช้ตำแหน่งเพื่อแสดงคุณบนแผนที่ให้เพื่อนในห้องเห็น",
+          "locationAlwaysAndWhenInUsePermission": "ทริปวอขอใช้ตำแหน่งแม้ล็อกจอ แก๊งจะได้เห็นเราตลอดทริป ไม่หลงกัน",
+          "locationWhenInUsePermission": "ทริปวอขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
@@ -52,7 +52,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "ทริปวอใช้ไมค์เมื่อคุณกดค้างปุ่มพูด เพื่อส่งเสียงให้เพื่อนในห้อง",
+          "microphonePermission": "ทริปวอขอใช้ไมค์ตอนกดค้างปุ่มคุย จะได้ส่งเสียงให้แก๊ง",
           "enableBackgroundPlayback": true
         }
       ]
