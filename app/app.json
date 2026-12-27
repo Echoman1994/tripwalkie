@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TripWalkie",
+    "name": "Trip Walkies",
     "slug": "tripwalkie",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,21 +9,21 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ff5a1f"
+      "backgroundColor": "#fff1e8"
     },
     "ios": {
       "bundleIdentifier": "com.echoman1994.tripwalkie",
       "supportsTablet": false,
       "infoPlist": {
-        "CFBundleDisplayName": "ทริปวอ",
-        "NSLocationWhenInUseUsageDescription": "ทริปวอขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
+        "CFBundleDisplayName": "Trip Walkies",
+        "NSLocationWhenInUseUsageDescription": "Trip Walkies ขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.echoman1994.tripwalkie",
       "adaptiveIcon": {
-        "backgroundColor": "#FF5A1F",
+        "backgroundColor": "#FFF1E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -42,8 +42,8 @@
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "ทริปวอขอใช้ตำแหน่งแม้ล็อกจอ แก๊งจะได้เห็นเราตลอดทริป ไม่หลงกัน",
-          "locationWhenInUsePermission": "ทริปวอขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
+          "locationAlwaysAndWhenInUsePermission": "Trip Walkies ขอใช้ตำแหน่งแม้ล็อกจอ แก๊งจะได้เห็นเราตลอดทริป ไม่หลงกัน",
+          "locationWhenInUsePermission": "Trip Walkies ขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true
@@ -52,7 +52,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "ทริปวอขอใช้ไมค์ตอนกดค้างปุ่มคุย จะได้ส่งเสียงให้แก๊ง",
+          "microphonePermission": "Trip Walkies ขอใช้ไมค์ตอนกดค้างปุ่มคุย จะได้ส่งเสียงให้แก๊ง",
           "enableBackgroundPlayback": true
         }
       ]

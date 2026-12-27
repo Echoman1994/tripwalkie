@@ -1,4 +1,4 @@
-// Native side of ทริปวอ: anonymous Firebase auth over REST, background location
+// Native side of Trip Walkies: anonymous Firebase auth over REST, background location
 // task that writes this phone's position, and a voice poller that plays clips
 // while the app is in the background. The map UI itself is the web app in a WebView.
 import * as Location from 'expo-location';
@@ -107,7 +107,7 @@ export async function startTracking(room) {
     pausesUpdatesAutomatically: false,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: 'ทริปวอกำลังบอกแก๊งว่าเราอยู่ไหน',
+      notificationTitle: 'Trip Walkies กำลังบอกแก๊งว่าเราอยู่ไหน',
       notificationBody: `ห้อง ${room} · แตะเพื่อกลับเข้าแอป`,
       notificationColor: '#FF5A1F',
     },

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Trip Walkies">
+  <!-- talk waves -->
+  <path d="M138 40 q10 -10 0 -20" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linecap="round"/>
+  <path d="M152 48 q18 -18 0 -36" fill="none" stroke="#ff7a59" stroke-width="7" stroke-linecap="round" opacity=".5"/>
+  <!-- antenna -->
+  <rect x="110" y="20" width="14" height="44" rx="7" fill="#2b2a33"/>
+  <!-- body -->
+  <rect x="52" y="54" width="96" height="132" rx="30" fill="#ff7a59"/>
+  <rect x="52" y="54" width="96" height="132" rx="30" fill="none" stroke="#2b2a33" stroke-width="6"/>
+  <!-- side talk button -->
+  <rect x="42" y="92" width="12" height="34" rx="6" fill="#ffc94a" stroke="#2b2a33" stroke-width="5"/>
+  <!-- screen with map pin -->
+  <rect x="68" y="72" width="64" height="46" rx="14" fill="#fff1e8" stroke="#2b2a33" stroke-width="5"/>
+  <path d="M100 110 C94 103 86 97 86 89 A14 14 0 0 1 114 89 C114 97 106 103 100 110 Z" fill="#3ccf9e"/>
+  <circle cx="100" cy="89" r="5" fill="#fff1e8"/>
+  <!-- speaker grille -->
+  <g fill="#2b2a33" opacity=".55">
+    <circle cx="82" cy="138" r="5"/><circle cx="100" cy="138" r="5"/><circle cx="118" cy="138" r="5"/>
+    <circle cx="82" cy="156" r="5"/><circle cx="100" cy="156" r="5"/><circle cx="118" cy="156" r="5"/>
+  </g>
+  <!-- shine -->
+  <path d="M64 80 v-4 a14 14 0 0 1 10 -12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+</svg>

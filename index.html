@@ -6,7 +6,9 @@
 <meta name="theme-color" content="#f6f4f0">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>ทริปวอ</title>
+<title>Trip Walkies</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-512.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
@@ -129,7 +131,7 @@ button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:trans
 .sheet{position:fixed;inset:0;z-index:900;background:rgba(43,42,51,.35);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 .card{width:100%;max-width:440px;background:var(--card);color:var(--ink);border-radius:28px;padding:24px 20px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -6px 30px rgba(43,42,51,.15);animation:rise .45s var(--spring)}
 .card h1{font-size:40px;line-height:1.05;margin:0 0 4px;display:flex;align-items:center;gap:10px}
-.card h1::before{content:"";width:34px;height:34px;border-radius:50% 50% 50% 0;rotate:-45deg;background:var(--hot);flex:none;animation:hop 1.6s ease-in-out infinite}
+.card h1 .logo{width:62px;height:auto;flex:none;animation:hop 2s ease-in-out infinite;margin:-8px -2px -4px -6px}
 .card h1 small{display:none}
 .card h2{font-size:22px;margin:0 0 12px}
 .card p{margin:0 0 16px;color:var(--mute);font-size:15px}
@@ -188,7 +190,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
 
 <div id="join" class="sheet">
   <form class="card" id="joinForm">
-    <h1 data-t="appName">ทริปวอ</h1>
+    <h1><img class="logo" src="logo.svg" alt=""><span data-t="appName">Trip Walkies</span></h1>
     <p data-t="joinIntro"></p>
     <label for="nm" data-t="nameLabel"></label>
     <input id="nm" maxlength="16" autocomplete="nickname" data-tp="namePlaceholder" required>

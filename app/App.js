@@ -53,7 +53,7 @@ export default function App() {
     } else if (m.type === 'uid' && typeof m.uid === 'string') {
       setWebUid(m.uid);
     } else if (m.type === 'share' && typeof m.url === 'string' && m.url.startsWith('https://')) {
-      Share.share({ message: `${m.text || 'มาเข้าแก๊งทริปวอกัน!'}\n${m.url}` }).catch(() => {});
+      Share.share({ message: `${m.text || 'มาเข้าแก๊ง Trip Walkies กัน!'}\n${m.url}` }).catch(() => {});
     } else if (m.type === 'open' && typeof m.url === 'string' && m.url.startsWith('https://')) {
       Linking.openURL(m.url).catch(() => {});
     }
@@ -64,7 +64,7 @@ export default function App() {
       <Pressable style={s.btn} onPress={() => { setErr(null); getAuth().then(a => setUid(a.uid)).catch(() => setErr('ยังไม่ติดเลย ลองอีกทีน้า')); }}><Text style={s.btnT}>ลองอีกที</Text></Pressable>
     </View>
   );
-  if (!uid) return <View style={s.center}><ActivityIndicator color="#fff" size="large" /></View>;
+  if (!uid) return <View style={s.center}><ActivityIndicator color="#ff7a59" size="large" /></View>;
 
   return (
     <View style={s.root}>
@@ -95,8 +95,8 @@ export default function App() {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0f1720' },
-  center: { flex: 1, backgroundColor: '#ff5a1f', alignItems: 'center', justifyContent: 'center', padding: 24 },
-  msg: { color: '#fff', fontSize: 17, textAlign: 'center', marginBottom: 16 },
-  btn: { backgroundColor: '#fff', borderRadius: 14, paddingHorizontal: 22, paddingVertical: 12 },
-  btnT: { color: '#ff5a1f', fontWeight: '700', fontSize: 16 },
+  center: { flex: 1, backgroundColor: '#fff1e8', alignItems: 'center', justifyContent: 'center', padding: 24 },
+  msg: { color: '#2b2a33', fontSize: 17, textAlign: 'center', marginBottom: 16 },
+  btn: { backgroundColor: '#ff7a59', borderRadius: 14, paddingHorizontal: 22, paddingVertical: 12 },
+  btnT: { color: '#fff', fontWeight: '700', fontSize: 16 },
 });

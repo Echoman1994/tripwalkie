@@ -29,9 +29,9 @@ jobs:
       - run: npx expo prebuild --platform android --no-install
       - name: Build release APK (signed with the debug key so it installs directly)
         run: cd android && ./gradlew assembleRelease --no-daemon
-      - run: cp android/app/build/outputs/apk/release/app-release.apk ../TripWalkie.apk
+      - run: cp android/app/build/outputs/apk/release/app-release.apk ../TripWalkies.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: TripWalkie.apk }
+        with: { name: apk, path: TripWalkies.apk }
 
   ios:
     runs-on: macos-latest
@@ -45,18 +45,19 @@ jobs:
       - run: npx expo prebuild --platform ios
       - name: Build unsigned .app
         run: |
-          xcodebuild -workspace ios/TripWalkie.xcworkspace -scheme TripWalkie \
+          WS=$(ls -d ios/*.xcworkspace | head -1); SCHEME=$(basename "$WS" .xcworkspace); echo "SCHEME=$SCHEME" >> $GITHUB_ENV
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             build | tail -n 200
-          test -d build/Build/Products/Release-iphoneos/TripWalkie.app
+          test -d "build/Build/Products/Release-iphoneos/$SCHEME.app"
       - name: Package unsigned .ipa
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/TripWalkie.app Payload/
-          zip -qry ../TripWalkie-unsigned.ipa Payload
+          cp -R "build/Build/Products/Release-iphoneos/$SCHEME.app" Payload/
+          zip -qry ../TripWalkies-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
-        with: { name: ipa, path: TripWalkie-unsigned.ipa }
+        with: { name: ipa, path: TripWalkies-unsigned.ipa }
 
   release:
     needs: [android, ios]
@@ -69,9 +70,9 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: app-build-${{ github.run_number }}
-          name: ทริปวอ แอป build ${{ github.run_number }}
+          name: Trip Walkies build ${{ github.run_number }}
           make_latest: true
           body: |
-            - **TripWalkie.apk** สำหรับ Android: ดาวน์โหลดแล้วกดติดตั้ง (อนุญาต "ติดตั้งแอปจากแหล่งที่ไม่รู้จัก")
-            - **TripWalkie-unsigned.ipa** สำหรับ iPhone: ลงด้วย SideStore / AltStore / Sideloadly (เซ็นด้วย Apple ID ของคุณ)
+            - **TripWalkies.apk** สำหรับ Android: ดาวน์โหลดแล้วกดติดตั้ง (อนุญาต "ติดตั้งแอปจากแหล่งที่ไม่รู้จัก")
+            - **TripWalkies-unsigned.ipa** สำหรับ iPhone: ลงด้วย SideStore / AltStore / Sideloadly (เซ็นด้วย Apple ID ของคุณ)
           files: out/*
