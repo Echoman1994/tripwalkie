@@ -155,12 +155,12 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
   <div class="bar">
     <span id="net"></span>
     <span id="roomName">—</span>
-    <span id="netTxt">กำลังวิ่งไปหาแก๊ง…</span>
-    <button class="ib" id="shareBtn">ชวนแก๊ง</button>
-    <button class="ib" id="leaveBtn" aria-label="ออกจากห้อง">ออก</button>
+    <span id="netTxt" data-t="netConnecting"></span>
+    <button class="ib" id="shareBtn" data-t="shareButton"></button>
+    <button class="ib" id="leaveBtn" aria-label="ออกจากห้อง" data-t="leaveButton"></button>
   </div>
   <form id="sForm" class="sbar" role="search">
-    <input id="sq" type="search" placeholder="จะไปไหนดี~ เช่น ปตท, คาเฟ่, เขาใหญ่" enterkeyhint="search" autocomplete="off" aria-label="ค้นหาสถานที่">
+    <input id="sq" type="search" data-tp="searchPlaceholder" enterkeyhint="search" autocomplete="off" aria-label="ค้นหาสถานที่">
     <button type="submit" aria-label="ค้นหา"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
   </form>
   <div id="sRes" class="hide"></div>
@@ -173,48 +173,49 @@ label{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px}
     <button class="tb" id="fitBtn" aria-label="ดูทุกคน"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   </div>
   <div id="pttWrap">
-    <button id="ptt" aria-label="กดค้างเพื่อพูด"><span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>กดค้าง<br>คุยเลย</span></button>
-    <span id="pttHint">ปล่อยปุ๊บ ส่งปั๊บ!</span>
+    <button id="ptt" aria-label="กดค้างเพื่อพูด"><span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-t="pttButton"></span></span></button>
+    <span id="pttHint" data-t="pttHint"></span>
   </div>
   <div class="tools">
     <button class="tb" id="meBtn" aria-label="ไปที่ตำแหน่งฉัน"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg></button>
-    <button class="tb" id="wakeBtn" aria-label="ให้จอไม่ดับ">จอ<br>ตื่นตลอด</button>
+    <button class="tb" id="wakeBtn" aria-label="ให้จอไม่ดับ" data-t="wakeButton"></button>
   </div>
 </div>
 
-<div id="spk" class="hide"><span id="spkTxt"></span><button id="spkPlay" class="hide">แตะฟังเลย</button></div>
-<div id="pinHint" class="hide">จิ้มตรงไหนก็ได้ ปักให้เลย!</div>
+<div id="spk" class="hide"><span id="spkTxt"></span><button id="spkPlay" class="hide" data-t="tapToListen"></button></div>
+<div id="pinHint" class="hide" data-t="pinModeHint"></div>
 <div id="toast" class="hide" role="status"></div>
 
 <div id="join" class="sheet">
   <form class="card" id="joinForm">
-    <h1>ทริปวอ</h1>
-    <p>มารวมแก๊งในห้องเดียวกัน เห็นกันบนแผนที่ ปักหมุดที่อยากไป แล้วกดค้างคุยกันแบบวอ ไม่หลงกันแน่นอน!</p>
-    <label for="nm">เพื่อนจะเรียกเราว่า…</label>
-    <input id="nm" maxlength="16" autocomplete="nickname" placeholder="เช่น เอ็กซ์" required>
-    <label>เลือกสีประจำตัวหน่อย</label>
+    <h1 data-t="appName">ทริปวอ</h1>
+    <p data-t="joinIntro"></p>
+    <label for="nm" data-t="nameLabel"></label>
+    <input id="nm" maxlength="16" autocomplete="nickname" data-tp="namePlaceholder" required>
+    <label data-t="colorLabel"></label>
     <div class="sw" id="sw"></div>
-    <label for="rc">รหัสลับห้องแก๊ง</label>
+    <label for="rc" data-t="roomLabel"></label>
     <div class="roomRow">
       <input id="rc" maxlength="12" autocapitalize="characters" autocomplete="off" required>
-      <button type="button" id="newRoom">สุ่มใหม่</button>
+      <button type="button" id="newRoom" data-t="roomRandom"></button>
     </div>
-    <p id="preview" class="hide" style="background:#fff3e0;color:#8a3b00;border-radius:12px;padding:10px 12px;font-size:14px;margin:14px 0 0">นี่คือหน้าตัวอย่างในแอป Claude ซึ่งปิด GPS, ไมค์, แผนที่ และการเชื่อมต่อไว้ ใช้งานจริงต้องเปิดจากเว็บที่อัปโหลดไฟล์นี้ไว้ (เช่น Netlify หรือ GitHub Pages)</p>
-    <button class="go" type="submit">ลุยกันเลย!</button>
-    <p class="fine">ใครรู้รหัสห้องก็เข้ามาได้น้า ตั้งให้เดายากๆ หน่อย ถ้าใช้บนเว็บ ต้องเปิดหน้านี้ค้างไว้ แก๊งถึงจะเห็นเรา</p>
+    <p id="preview" class="hide" style="background:#fff3e0;color:#8a3b00;border-radius:12px;padding:10px 12px;font-size:14px;margin:14px 0 0" data-t="previewNotice"></p>
+    <button class="go" type="submit" data-t="joinButton"></button>
+    <p class="fine" data-t="joinFinePrint"></p>
   </form>
 </div>
 
 <div id="pinDlg" class="sheet hide">
   <form class="card" id="pinForm">
-    <h2>ปักหมุดตรงนี้เลยไหม?</h2>
-    <label for="pl">ตั้งชื่อหมุดหน่อย</label>
-    <input id="pl" maxlength="40" placeholder="เช่น แวะเติมน้ำมัน + หาของกิน" required>
-    <button class="go" type="submit">ปักเลย!</button>
-    <button class="ghost" type="button" id="pinCancel">ไม่เอาละ</button>
+    <h2 data-t="pinDialogTitle"></h2>
+    <label for="pl" data-t="pinNameLabel"></label>
+    <input id="pl" maxlength="40" data-tp="pinNamePlaceholder" required>
+    <button class="go" type="submit" data-t="pinConfirm"></button>
+    <button class="ghost" type="button" id="pinCancel" data-t="pinCancel"></button>
   </form>
 </div>
 
+<script src="text.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
@@ -224,6 +225,9 @@ const okColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#64748b';
 const ini = n => esc(String(n || '?').replace(/^[เแโใไ]/, '').slice(0, 1));
 const okNum = n => typeof n === 'number' && isFinite(n);
 const COLORS = ['#ff5a1f','#1a73e8','#19a463','#d6336c','#7c3aed','#f59f00','#0ea5a5','#334155'];
+const t = (k, v = {}) => String((window.TXT || {})[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
+document.querySelectorAll('[data-t]').forEach(el => { const parts = t(el.dataset.t).split('\n'); el.replaceChildren(...parts.flatMap((p, i) => i ? [document.createElement('br'), p] : [p])); });
+document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t(el.dataset.tp); });
 const q = new URLSearchParams(location.search);
 const NATIVE = q.get('native') === '1' && !!window.ReactNativeWebView;
 const NUID = q.get('nuid') || '';
@@ -259,7 +263,7 @@ function dist(a, b){
   return 2*R*Math.asin(Math.sqrt(h));
 }
 const navUrl = d => 'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=' + d.lat + ',' + d.lng;
-const fmtDist = m => m < 1000 ? Math.round(m) + ' ม.' : (m/1000).toFixed(m < 10000 ? 1 : 0) + ' กม.';
+const fmtDist = m => m < 1000 ? t('meters', { n: Math.round(m) }) : t('kilometers', { n: (m/1000).toFixed(m < 10000 ? 1 : 0) });
 
 /* ---------- join sheet ---------- */
 const inPreview = location.protocol === 'about:' || location.href === 'about:srcdoc' || !window.isSecureContext;
@@ -279,7 +283,7 @@ $('joinForm').addEventListener('submit', e => {
   e.preventDefault();
   me.name = $('nm').value.trim().slice(0, 16);
   const code = $('rc').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
-  if (!me.name || code.length < 4) { toast('ใส่ชื่อกับรหัสห้อง (4 ตัวขึ้นไป) ก่อนน้า'); return; }
+  if (!me.name || code.length < 4) { toast(t('joinNeedInfo')); return; }
   store.set('me', me); store.set('room', code);
   unlockAudio();
   enterRoom(code);
@@ -313,7 +317,7 @@ const KIND = { loc: 'members', pin: 'pins', voice: 'voice' };
 const T = (kind, id) => 'rooms/' + room + '/' + KIND[kind] + (id ? '/' + id : '');
 async function connect(){
   if (!joined) return;
-  setNet(false, 'กำลังวิ่งไปหาแก๊ง…');
+  setNet(false, t('netConnecting'));
   try {
     const [A, Au, D] = await Promise.all([import(FB_V + 'firebase-app.js'), import(FB_V + 'firebase-auth.js'), import(FB_V + 'firebase-database.js')]);
     const app = A.initializeApp(FB_CFG);
@@ -325,7 +329,7 @@ async function connect(){
     const db = D.getDatabase(app);
     fb = { D, db };
     const R = path => D.ref(db, path);
-    D.onValue(R('.info/connected'), s => { if (s.val()) { setNet(true, 'อยู่กับแก๊งแล้ว'); publishMe(true); } else setNet(false, 'เน็ตสะดุดนิดนึง กำลังต่อใหม่…'); });
+    D.onValue(R('.info/connected'), s => { if (s.val()) { setNet(true, t('netOnline')); publishMe(true); } else setNet(false, t('netReconnecting')); });
     const mem = R(T('loc'));
     D.onChildAdded(mem, s => { if (s.key !== me.id && s.key !== NUID) upsertPeer(s.key, { ...s.val(), id: s.key }); });
     D.onChildChanged(mem, s => { if (s.key !== me.id && s.key !== NUID) upsertPeer(s.key, { ...s.val(), id: s.key }); });
@@ -346,7 +350,7 @@ async function connect(){
     }).catch(() => {});
   } catch (err) {
     console.error(err);
-    setNet(false, 'ยังต่อไม่ติด เดี๋ยวลองใหม่ให้นะ…');
+    setNet(false, t('netFailed'));
     setTimeout(connect, 5000);
   }
 }
@@ -357,7 +361,7 @@ function pub(path, obj){
   let op;
   if (path.endsWith('/voice')) op = D.push(r, obj).then(ref => setTimeout(() => D.remove(ref).catch(() => {}), 90000));
   else op = obj == null ? D.remove(r) : D.set(r, obj);
-  op.catch(e => { console.error(e); toast('อุ๊ย บันทึกไม่ทัน ลองอีกทีน้า'); });
+  op.catch(e => { console.error(e); toast(t('saveFailed')); });
   return true;
 }
 
@@ -365,7 +369,7 @@ function pub(path, obj){
 function personIcon(d, isMe){
   const init = ini(d.name);
   return L.divIcon({ className: '', iconSize: null,
-    html: `<div class="mk${isMe ? ' me' : ''}"><b style="background:${okColor(d.color)}">${init}</b><span>${esc(isMe ? 'เรา' : d.name)}</span></div>` });
+    html: `<div class="mk${isMe ? ' me' : ''}"><b style="background:${okColor(d.color)}">${init}</b><span>${esc(isMe ? t('me') : d.name)}</span></div>` });
 }
 function upsertPeer(id, d){
   const p = peers[id];
@@ -381,9 +385,9 @@ function upsertPeer(id, d){
       const pd = peers[id]?.data || d;
       const w = document.createElement('div'); w.className = 'pop';
       const h = document.createElement('h4'); h.textContent = pd.name;
-      const p2 = document.createElement('p'); p2.textContent = (myPos ? 'ห่าง ' + fmtDist(dist(myPos, pd)) : 'ยังหาตัวเราไม่เจอเลย') + (isStale(pd) ? ' · หายเงียบไป' : '');
+      const p2 = document.createElement('p'); p2.textContent = (myPos ? t('distanceAway', { dist: fmtDist(dist(myPos, pd)) }) : t('myPosUnknown')) + (isStale(pd) ? ' · ' + t('gone') : '');
       const r = document.createElement('div'); r.className = 'row';
-      const a = document.createElement('a'); a.textContent = 'ไปหาเลย'; a.target = '_blank'; a.rel = 'noopener'; a.href = navUrl(pd);
+      const a = document.createElement('a'); a.textContent = t('goToFriend'); a.target = '_blank'; a.rel = 'noopener'; a.href = navUrl(pd);
       if (NATIVE) a.onclick = e => { e.preventDefault(); native({ type: 'open', url: a.href }); };
       r.append(a); w.append(h, p2, r); return w;
     });
@@ -403,10 +407,10 @@ function markStale(){
 }
 function renderPeople(){
   const list = Object.values(peers).map(p => p.data);
-  const chips = [`<button class="chip" data-id="me"><i style="background:${okColor(me.color)}">${ini(me.name)}</i>เรา${myPos ? '' : ' <small>รอ GPS แป๊บ</small>'}</button>`]
+  const chips = [`<button class="chip" data-id="me"><i style="background:${okColor(me.color)}">${ini(me.name)}</i>${esc(t('me'))}${myPos ? '' : ' <small>' + esc(t('waitingGps')) + '</small>'}</button>`]
     .concat(list.map(d => {
       const far = myPos ? ' <small>' + fmtDist(dist(myPos, d)) + '</small>' : '';
-      const ago = isStale(d) ? ' <small>หายเงียบไป</small>' : '';
+      const ago = isStale(d) ? ' <small>' + esc(t('gone')) + '</small>' : '';
       return `<button class="chip${isStale(d) ? ' stale' : ''}" data-id="${esc(d.id)}"><i style="background:${okColor(d.color)}">${ini(d.name)}</i>${esc(d.name)}${far}${ago}</button>`;
     }));
   $('people').innerHTML = chips.join('');
@@ -416,15 +420,15 @@ $('people').addEventListener('click', e => {
   const id = b.dataset.id;
   const ll = id === 'me' ? myPos : peers[id]?.data;
   if (ll) map.setView([ll.lat, ll.lng], Math.max(map.getZoom(), 16));
-  else toast(id === 'me' ? 'GPS ยังหาเราไม่เจอ รอแป๊บน้า' : 'คนนี้ยังไม่โผล่บนแผนที่เลย');
+  else toast(id === 'me' ? t('meNoGps') : t('friendNoPos'));
 });
 setInterval(() => { markStale(); renderPeople(); publishMe(true); }, 30000);
 
 /* ---------- my location ---------- */
 function startGeo(){
-  if (!('geolocation' in navigator)) { toast('เครื่องนี้ใช้ GPS บนเว็บไม่ได้ อ่า'); return; }
+  if (!('geolocation' in navigator)) { toast(t('gpsUnsupported')); return; }
   watchId = navigator.geolocation.watchPosition(onPos, err => {
-    toast(err.code === 1 ? 'ยังไม่ได้ให้สิทธิ์ตำแหน่งเลย ไปเปิดในตั้งค่าเบราว์เซอร์หน่อยน้า' : 'หาตำแหน่งไม่เจอ ลองไปที่โล่งๆ ดูน้า');
+    toast(err.code === 1 ? t('gpsDenied') : t('gpsError'));
   }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
 }
 function onPos(p){
@@ -444,11 +448,11 @@ function publishMe(force){
     lastPub = now; lastPubPos = { ...myPos };
   }
 }
-$('meBtn').onclick = () => myPos ? map.setView([myPos.lat, myPos.lng], Math.max(map.getZoom(), 16)) : toast('GPS ยังหาเราไม่เจอ รอแป๊บน้า');
+$('meBtn').onclick = () => myPos ? map.setView([myPos.lat, myPos.lng], Math.max(map.getZoom(), 16)) : toast(t('meNoGps'));
 $('fitBtn').onclick = () => {
   const pts = Object.values(peers).map(p => [p.data.lat, p.data.lng]).concat(Object.values(pins).map(p => [p.data.lat, p.data.lng]));
   if (myPos) pts.push([myPos.lat, myPos.lng]);
-  if (!pts.length) return toast('แผนที่ยังเหงาอยู่เลย ยังไม่มีใคร');
+  if (!pts.length) return toast(t('mapEmpty'));
   if (pts.length === 1) map.setView(pts[0], 15); else map.fitBounds(pts, { padding: [70, 70] });
 };
 
@@ -466,28 +470,28 @@ $('pinForm').addEventListener('submit', e => {
   if (!label || !pendingLL) return;
   const id = rid(8);
   const d = { id, lat: +pendingLL.lat.toFixed(6), lng: +pendingLL.lng.toFixed(6), label, by: me.name, color: me.color, t: Date.now() };
-  if (!pub(T('pin', id), d)) { toast('เน็ตยังไม่ติด ลองอีกทีน้า'); return; }
+  if (!pub(T('pin', id), d)) { toast(t('pinNotConnected')); return; }
   upsertPin(id, d);
   $('pinDlg').classList.add('hide');
-  toast('ปักแล้ว! ทั้งแก๊งเห็นแล้วนะ');
+  toast(t('pinDone'));
 });
 function pinPopup(d){
   const w = document.createElement('div'); w.className = 'pop';
   const h = document.createElement('h4'); h.textContent = d.label;
-  const p = document.createElement('p'); p.textContent = 'ปักโดย ' + d.by + (myPos ? ' · ห่าง ' + fmtDist(dist(myPos, d)) : '');
+  const p = document.createElement('p'); p.textContent = t('pinBy', { name: d.by }) + (myPos ? ' · ' + t('distanceAway', { dist: fmtDist(dist(myPos, d)) }) : '');
   const r = document.createElement('div'); r.className = 'row';
-  const a = document.createElement('a'); a.textContent = 'ไปกันเลย'; a.target = '_blank'; a.rel = 'noopener';
+  const a = document.createElement('a'); a.textContent = t('pinNavigate'); a.target = '_blank'; a.rel = 'noopener';
   a.href = navUrl(d);
   if (NATIVE) a.onclick = e => { e.preventDefault(); native({ type: 'open', url: a.href }); };
-  const del = document.createElement('button'); del.type = 'button'; del.textContent = 'เอาออก';
-  del.onclick = () => { if (pub(T('pin', d.id), null)) { upsertPin(d.id, null); toast('เอาหมุดออกแล้วจ้า'); } };
+  const del = document.createElement('button'); del.type = 'button'; del.textContent = t('pinRemove');
+  del.onclick = () => { if (pub(T('pin', d.id), null)) { upsertPin(d.id, null); toast(t('pinRemoved')); } };
   r.append(a, del); w.append(h, p, r);
   return w;
 }
 function upsertPin(id, d){
   const p = pins[id];
   if (!d || !okNum(d.lat) || !okNum(d.lng)) { if (p) { map.removeLayer(p.marker); delete pins[id]; } return; }
-  d.id = id; d.label = String(d.label || 'หมุด').slice(0, 40); d.by = String(d.by || '?').slice(0, 16);
+  d.id = id; d.label = String(d.label || t('pinDefaultName')).slice(0, 40); d.by = String(d.by || '?').slice(0, 16);
   const icon = L.divIcon({ className: '', iconSize: null, html: `<div class="pn"><div><b style="background:${okColor(d.color)}"></b><i></i><em></em></div><span>${esc(d.label)}</span></div>` });
   if (p) map.removeLayer(p.marker);
   const m = L.marker([d.lat, d.lng], { icon }).addTo(map);
@@ -500,7 +504,7 @@ function upsertPin(id, d){
 /* ---------- place search (OpenStreetMap Nominatim, search on submit) ---------- */
 let sMarker = null, lastSearch = 0;
 const NOM = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=0&accept-language=th&limit=8';
-function placeName(r){ return String(r.name || (r.display_name || '').split(',')[0] || 'สถานที่').slice(0, 60); }
+function placeName(r){ return String(r.name || (r.display_name || '').split(',')[0] || t('placeDefaultName')).slice(0, 60); }
 function placeAddr(r){ return String(r.display_name || '').split(',').slice(1, 4).join(',').trim(); }
 async function nomFetch(qv, extra){
   const wait = 1100 - (Date.now() - lastSearch);
@@ -523,7 +527,7 @@ async function googleSearch(qv, ref){
   });
   if (!r.ok) { if ([403, 429].includes(r.status)) store.set('gq', Date.now()); throw new Error('google ' + r.status); }
   const j = await r.json();
-  return (j.places || []).map(p => ({ name: String(p.displayName?.text || 'สถานที่').slice(0, 60), addr: String(p.formattedAddress || ''), lat: +p.location?.latitude, lng: +p.location?.longitude }));
+  return (j.places || []).map(p => ({ name: String(p.displayName?.text || t('placeDefaultName')).slice(0, 60), addr: String(p.formattedAddress || ''), lat: +p.location?.latitude, lng: +p.location?.longitude }));
 }
 async function osmSearch(qv, ref){
   const b = map.getBounds().pad(2);
@@ -537,7 +541,7 @@ async function osmSearch(qv, ref){
   return near.concat((await nomFetch(qv, vb)).map(conv).filter(r => !seen.has(r.id)));
 }
 async function doSearch(qv){
-  showRes('<div class="msg">กำลังส่องหา…</div>');
+  showRes('<div class="msg">' + esc(t('searchLoading')) + '</div>');
   const c = map.getCenter(), ref = myPos || { lat: c.lat, lng: c.lng };
   let list = null, src = 'OpenStreetMap';
   if (!gBlocked()) {
@@ -545,16 +549,16 @@ async function doSearch(qv){
   }
   try {
     if (!list) list = await osmSearch(qv, ref);
-  } catch { return showRes('<div class="msg">หาไม่สำเร็จ ลองอีกทีน้า</div>'); }
+  } catch { return showRes('<div class="msg">' + esc(t('searchFailed')) + '</div>'); }
   found = list.filter(r => okNum(r.lat) && okNum(r.lng)).slice(0, 10);
   found.forEach(r => { if (r._d == null) r._d = dist(ref, r); });
-  if (!found.length) return showRes('<div class="msg">หาไม่เจอเลย ลองพิมพ์ชื่ออื่น หรือเลื่อนแผนที่ไปแถวนั้นก่อนน้า</div>');
-  showRes(found.map((r, i) => `<button type="button" data-i="${i}"><em>${fmtDist(r._d)}</em><b>${esc(r.name)}</b><span>${esc(r.addr)}</span></button>`).join('') + `<div class="src">ค้นหาโดย ${src}${src === 'Google' ? '' : (GKEY ? ' (Google ขอพักก่อน ใช้ตัวสำรองแทนนะ)' : '')}</div>`);
+  if (!found.length) return showRes('<div class="msg">' + esc(t('searchNotFound')) + '</div>');
+  showRes(found.map((r, i) => `<button type="button" data-i="${i}"><em>${fmtDist(r._d)}</em><b>${esc(r.name)}</b><span>${esc(r.addr)}</span></button>`).join('') + `<div class="src">${esc(t('searchSource', { src }) + (src === 'Google' ? '' : (GKEY ? t('searchFallback') : '')))}</div>`);
 }
 $('sForm').addEventListener('submit', e => {
   e.preventDefault();
   const qv = $('sq').value.trim();
-  if (qv.length < 2) return toast('พิมพ์อีกนิดน้า อย่างน้อย 2 ตัว');
+  if (qv.length < 2) return toast(t('searchTooShort'));
   $('sq').blur();
   doSearch(qv);
 });
@@ -572,11 +576,11 @@ function selectPlace(pl){
   sMarker = L.marker([pl.lat, pl.lng], { icon: L.divIcon({ className: '', iconSize: null, html: '<div class="sp"></div>' }), zIndexOffset: 800 }).addTo(map);
   const w = document.createElement('div'); w.className = 'pop';
   const h = document.createElement('h4'); h.textContent = pl.name;
-  const p = document.createElement('p'); p.textContent = (pl.addr ? pl.addr + ' · ' : '') + (myPos ? 'ห่าง ' + fmtDist(dist(myPos, pl)) : '');
+  const p = document.createElement('p'); p.textContent = (pl.addr ? pl.addr + ' · ' : '') + (myPos ? t('distanceAway', { dist: fmtDist(dist(myPos, pl)) }) : '');
   const r = document.createElement('div'); r.className = 'row';
-  const pin = document.createElement('button'); pin.type = 'button'; pin.textContent = 'ปักหมุด!'; pin.style.cssText = 'border-color:var(--y);color:var(--y)';
+  const pin = document.createElement('button'); pin.type = 'button'; pin.textContent = t('placePin'); pin.style.cssText = 'border-color:var(--y);color:var(--y)';
   pin.onclick = () => { map.closePopup(); askPin(L.latLng(pl.lat, pl.lng), pl.name.slice(0, 40)); };
-  const a = document.createElement('a'); a.textContent = 'ไปกันเลย'; a.target = '_blank'; a.rel = 'noopener'; a.href = navUrl(pl);
+  const a = document.createElement('a'); a.textContent = t('pinNavigate'); a.target = '_blank'; a.rel = 'noopener'; a.href = navUrl(pl);
   if (NATIVE) a.onclick = e => { e.preventDefault(); native({ type: 'open', url: a.href }); };
   r.append(pin, a); w.append(h, p, r);
   sMarker.bindPopup(w);
@@ -607,13 +611,13 @@ function pickMime(){
 }
 async function startTalk(){
   pressed = true;
-  if (!fb) { toast('ยังไม่ได้เข้าห้องเลยน้า'); pressed = false; return; }
+  if (!fb) { toast(t('pttNotInRoom')); pressed = false; return; }
   const mime = pickMime();
-  if (mime === null) { toast('เบราว์เซอร์นี้อัดเสียงไม่ได้ อ่า'); pressed = false; return; }
+  if (mime === null) { toast(t('pttNoRecorder')); pressed = false; return; }
   try {
     if (!stream || !stream.active) stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch (err) {
-    toast(err.name === 'NotAllowedError' ? 'ยังไม่ได้ให้ใช้ไมค์เลย อนุญาตก่อนน้า' : 'เปิดไมค์ไม่ได้ อ่า'); pressed = false; return;
+    toast(err.name === 'NotAllowedError' ? t('pttMicDenied') : t('pttMicError')); pressed = false; return;
   }
   if (!pressed) return; // released while permission prompt was open
   player.pause();
@@ -623,22 +627,22 @@ async function startTalk(){
   rec.onstop = sendClip;
   rec.start();
   recStart = Date.now();
-  $('ptt').classList.add('rec'); $('pttHint').textContent = 'พูดเลย~ ปล่อยแล้วส่งให้แก๊ง';
+  $('ptt').classList.add('rec'); $('pttHint').textContent = t('pttRecording');
   navigator.vibrate?.(30);
   maxT = setTimeout(stopTalk, 15000);
 }
 function stopTalk(){
   pressed = false; clearTimeout(maxT);
-  $('ptt').classList.remove('rec'); $('pttHint').textContent = 'ปล่อยปุ๊บ ส่งปั๊บ!';
+  $('ptt').classList.remove('rec'); $('pttHint').textContent = t('pttHint');
   if (rec && rec.state === 'recording') rec.stop();
 }
 async function sendClip(){
   const dur = Date.now() - recStart;
-  if (dur < 500) { toast('ต้องกดค้างไว้แล้วพูดน้า พูดจบค่อยปล่อย'); return; }
+  if (dur < 500) { toast(t('pttTooShort')); return; }
   const blob = new Blob(chunks, { type: rec.mimeType || 'audio/mp4' });
   const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
-  if (pub(T('voice'), { from: me.id, name: me.name, color: me.color, mime: blob.type, data, ms: dur, t: Date.now() })) toast('ส่งเสียงไปแล้ว! (' + (dur/1000).toFixed(1) + ' วิ)', 1500);
-  else toast('ส่งไม่ออก เน็ตยังไม่ติด');
+  if (pub(T('voice'), { from: me.id, name: me.name, color: me.color, mime: blob.type, data, ms: dur, t: Date.now() })) toast(t('pttSent', { sec: (dur/1000).toFixed(1) }), 1500);
+  else toast(t('pttSendFailed'));
 }
 const ptt = $('ptt');
 ptt.addEventListener('pointerdown', e => { e.preventDefault(); ptt.setPointerCapture?.(e.pointerId); unlockAudio(); startTalk(); });
@@ -667,7 +671,7 @@ function playNext(){
   const bin = atob(d.data), u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   const url = URL.createObjectURL(new Blob([u], { type: d.mime }));
-  $('spkTxt').textContent = String(d.name || '?').slice(0, 16) + ' กำลังพูด…';
+  $('spkTxt').textContent = t('speaking', { name: String(d.name || '?').slice(0, 16) });
   $('spk').classList.remove('hide'); $('spkPlay').classList.add('hide');
   talking(d.from, true);
   const done = () => { talking(d.from, false); URL.revokeObjectURL(url); player.onended = player.onerror = null; playNext(); };
@@ -680,11 +684,11 @@ $('spkPlay').onclick = () => { $('spkPlay').classList.add('hide'); unlocked = tr
 /* ---------- share / leave / wake ---------- */
 $('shareBtn').onclick = async () => {
   const url = location.origin + location.pathname + '#' + room;
-  if (NATIVE) { native({ type: 'share', url, text: 'มาเข้าแก๊งทริปวอกัน! รหัสห้อง ' + room }); return; }
+  if (NATIVE) { native({ type: 'share', url, text: t('shareText', { room }) }); return; }
   try {
-    if (navigator.share) { await navigator.share({ title: 'ทริปวอ ห้อง ' + room, text: 'มาเข้าแก๊งทริปวอกัน! รหัสห้อง ' + room, url }); return; }
+    if (navigator.share) { await navigator.share({ title: t('shareTitle', { room }), text: t('shareText', { room }), url }); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(url); toast('ก๊อปลิงก์แล้ว ส่งให้แก๊งได้เลย!'); } catch { toast('ลิงก์: ' + url, 6000); }
+  try { await navigator.clipboard.writeText(url); toast(t('shareCopied')); } catch { toast(t('shareLink', { url }), 6000); }
 };
 $('leaveBtn').onclick = () => {
   pub(T('loc', me.id), null);
@@ -695,10 +699,10 @@ $('leaveBtn').onclick = () => {
 let wake = null;
 async function reqWake(){
   try { wake = await navigator.wakeLock.request('screen'); $('wakeBtn').classList.add('on'); wake.addEventListener('release', () => { if (!document.hidden) $('wakeBtn').classList.remove('on'); }); }
-  catch { toast('เครื่องนี้ไม่ยอมให้จอตื่นตลอด อ่า'); }
+  catch { toast(t('wakeFailed')); }
 }
 $('wakeBtn').onclick = async () => {
-  if (!('wakeLock' in navigator)) return toast('เบราว์เซอร์นี้ทำไม่ได้ อ่า');
+  if (!('wakeLock' in navigator)) return toast(t('wakeUnsupported'));
   if (wake && !wake.released) { await wake.release(); wake = null; $('wakeBtn').classList.remove('on'); }
   else reqWake();
 };
