@@ -493,27 +493,43 @@ async function nomFetch(qv, extra){
 function showRes(html){ const el = $('sRes'); el.innerHTML = html; el.classList.remove('hide'); }
 function hideRes(){ $('sRes').classList.add('hide'); }
 let found = [];
-async function doSearch(qv){
-  showRes('<div class="msg">กำลังค้นหา…</div>');
-  const ref = myPos || map.getCenter();
+const GKEY = 'AIzaSyCpIzGQ_5RIlIsyxOt0HGZgubFrbpz3wM4'; // Google Maps Demo Key (100 requests/day, no billing). Empty = OpenStreetMap only.
+const gBlocked = () => { const t = +store.get('gq') || 0; return !GKEY || Date.now() - t < 3 * 3600e3; };
+async function googleSearch(qv, ref){
+  const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': GKEY, 'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location' },
+    body: JSON.stringify({ textQuery: qv, languageCode: 'th', maxResultCount: 10, locationBias: { circle: { center: { latitude: ref.lat, longitude: ref.lng }, radius: 50000 } } })
+  });
+  if (!r.ok) { if ([403, 429].includes(r.status)) store.set('gq', Date.now()); throw new Error('google ' + r.status); }
+  const j = await r.json();
+  return (j.places || []).map(p => ({ name: String(p.displayName?.text || 'สถานที่').slice(0, 60), addr: String(p.formattedAddress || ''), lat: +p.location?.latitude, lng: +p.location?.longitude }));
+}
+async function osmSearch(qv, ref){
   const b = map.getBounds().pad(2);
   const vb = '&viewbox=' + [b.getWest(), b.getNorth(), b.getEast(), b.getSouth()].map(n => n.toFixed(4)).join(',');
-  try {
-    let near = await nomFetch(qv, vb + '&bounded=1');
-    near.forEach(r => r._d = dist(ref, { lat: +r.lat, lng: +r.lon }));
-    near.sort((a, b2) => a._d - b2._d);
-    let all = near;
-    if (near.length < 3) {
-      const wide = await nomFetch(qv, vb);
-      const seen = new Set(near.map(r => r.place_id));
-      wide.forEach(r => { if (!seen.has(r.place_id)) { r._d = dist(ref, { lat: +r.lat, lng: +r.lon }); all.push(r); } });
-    }
-    found = all.filter(r => okNum(+r.lat) && okNum(+r.lon)).slice(0, 10);
-    if (!found.length) return showRes('<div class="msg">ไม่พบสถานที่ ลองพิมพ์ชื่ออื่น หรือซูมไปแถวนั้นก่อน</div>');
-    showRes(found.map((r, i) => `<button type="button" data-i="${i}"><em>${fmtDist(r._d)}</em><b>${esc(placeName(r))}</b><span>${esc(placeAddr(r))}</span></button>`).join('') + '<div class="src">ค้นหาโดย OpenStreetMap Nominatim</div>');
-  } catch {
-    showRes('<div class="msg">ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง</div>');
+  const conv = r => ({ id: r.place_id, name: placeName(r), addr: placeAddr(r), lat: +r.lat, lng: +r.lon });
+  const near = (await nomFetch(qv, vb + '&bounded=1')).map(conv);
+  near.forEach(r => r._d = dist(ref, r));
+  near.sort((x, y) => x._d - y._d);
+  if (near.length >= 3) return near;
+  const seen = new Set(near.map(r => r.id));
+  return near.concat((await nomFetch(qv, vb)).map(conv).filter(r => !seen.has(r.id)));
+}
+async function doSearch(qv){
+  showRes('<div class="msg">กำลังค้นหา…</div>');
+  const c = map.getCenter(), ref = myPos || { lat: c.lat, lng: c.lng };
+  let list = null, src = 'OpenStreetMap';
+  if (!gBlocked()) {
+    try { list = await googleSearch(qv, ref); src = 'Google'; } catch (e) { console.warn(e); list = null; }
   }
+  try {
+    if (!list) list = await osmSearch(qv, ref);
+  } catch { return showRes('<div class="msg">ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง</div>'); }
+  found = list.filter(r => okNum(r.lat) && okNum(r.lng)).slice(0, 10);
+  found.forEach(r => { if (r._d == null) r._d = dist(ref, r); });
+  if (!found.length) return showRes('<div class="msg">ไม่พบสถานที่ ลองพิมพ์ชื่ออื่น หรือซูมไปแถวนั้นก่อน</div>');
+  showRes(found.map((r, i) => `<button type="button" data-i="${i}"><em>${fmtDist(r._d)}</em><b>${esc(r.name)}</b><span>${esc(r.addr)}</span></button>`).join('') + `<div class="src">ค้นหาโดย ${src}${src === 'Google' ? '' : (GKEY ? ' (โควตา Google วันนี้หมด)' : '')}</div>`);
 }
 $('sForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -528,7 +544,7 @@ $('sRes').addEventListener('click', e => {
   const btn = e.target.closest('button[data-i]'); if (!btn) return;
   const r = found[+btn.dataset.i]; if (!r) return;
   hideRes();
-  selectPlace({ lat: +r.lat, lng: +r.lon, name: placeName(r), addr: placeAddr(r) });
+  selectPlace({ lat: r.lat, lng: r.lng, name: r.name, addr: r.addr.split(',').slice(0, 3).join(',') });
 });
 map.on('click', () => hideRes());
 function selectPlace(pl){
