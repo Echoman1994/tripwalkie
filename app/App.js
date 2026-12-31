@@ -1,7 +1,7 @@
 import './trip'; // registers the background location task at module scope
 import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Alert, AppState, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Linking, PermissionsAndroid, Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { requestRecordingPermissionsAsync } from 'expo-audio';
 import {
@@ -50,6 +50,12 @@ export default function App() {
       await stopTracking(); stopVoice();
       if (s?.room) await removeMe(s.room);
       await setSession(null);
+    } else if (m.type === 'camera') {
+      let ok = true;
+      if (Platform.OS === 'android') {
+        try { ok = (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA)) === PermissionsAndroid.RESULTS.GRANTED; } catch { ok = false; }
+      }
+      web.current?.injectJavaScript(`window.twCameraOk && window.twCameraOk(${ok}); true;`);
     } else if (m.type === 'uid' && typeof m.uid === 'string') {
       setWebUid(m.uid);
     } else if (m.type === 'share' && typeof m.url === 'string' && m.url.startsWith('https://')) {

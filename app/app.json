@@ -17,7 +17,8 @@
       "infoPlist": {
         "CFBundleDisplayName": "Trip Walkies",
         "NSLocationWhenInUseUsageDescription": "Trip Walkies ขอใช้ตำแหน่ง เพื่อโชว์เราบนแผนที่ให้แก๊งเห็น",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Trip Walkies ขอใช้กล้องเพื่อสแกน QR เข้าห้องเพื่อน"
       }
     },
     "android": {
@@ -35,7 +36,8 @@
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.ACCESS_BACKGROUND_LOCATION",
         "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_LOCATION"
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.CAMERA"
       ]
     },
     "plugins": [
